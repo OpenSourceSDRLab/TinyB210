@@ -36,7 +36,7 @@ Board drawings, GNU Radio test flow graphs and a Quick Start Guide for the **Ope
 
 The full steps are in the **[Quick Start Guide](docs/Quick-Start-Guide.md)** ([PDF](docs/Quick-Start-Guide.pdf)).
 
-> **FPGA image:** the TinyB210 uses an Artix-7 FPGA, so the FPGA image that Ettus Research ships for the USRP B210 (Spartan-6) is not built for it. The matching image is still to be added (see [FPGA image](#fpga-image)).
+> **FPGA image:** the TinyB210 uses an Artix-7 FPGA, so the FPGA image that Ettus Research ships for the USRP B210 (Spartan-6) is not built for it. The matching image is still to be added (see [Firmware, FPGA and software status](#firmware-fpga-and-software-status)).
 
 ## Repository layout
 
@@ -48,9 +48,16 @@ The full steps are in the **[Quick Start Guide](docs/Quick-Start-Guide.md)** ([P
 | `docs/` | Quick Start Guide (Markdown and PDF) |
 | `images/` | Product photos |
 
-## FPGA image
+## Firmware, FPGA and software status
 
-The FPGA image for the TinyB210 is **not yet available** in this repository; it will be added later. Until then, contact support@opensourcesdrlab.com if you need it.
+| Item | Status |
+|---|---|
+| FPGA image (`usrp_b210_fpga.bin` for the XC7A100T) | **Not yet published.** The image that `uhd_images_downloader` installs is built for the Spartan-6 of the Ettus Research USRP B210 and does not fit this board. Contact support@opensourcesdrlab.com. |
+| FPGA / Vivado source project | **Not yet published**; it will be added together with the FPGA image. |
+| FX3 USB firmware (`usrp_b200_fw.hex`) | The board uses the FX3 firmware that comes with UHD; there is no separate TinyB210 FX3 file. UHD loads it from its images folder when the board is connected. |
+| UHD version | Our tests used **UHD 4.3.0** (built from source) with GNU Radio 3.9.8. Use UHD 4.3 or later; check newer versions with `uhd_usrp_probe`. |
+| Schematic | **Not yet published.** `hardware/` has the board drawing with dimensions (PDF and DXF). |
+| User manual, USB 3.0 and synchronisation | [Quick Start Guide](docs/Quick-Start-Guide.md): sections 4 (install and USB 3.0 check) and 7 (GPS, 10 MHz reference, PPS and multi-board synchronisation). |
 
 ## Licence
 

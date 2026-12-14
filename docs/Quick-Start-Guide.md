@@ -2,8 +2,8 @@
 title: TinyB210 Quick Start Guide
 product: TinyB210
 doc_id: OSSDRLAB-TinyB210-QSG
-version: 1.0
-date: 2026-11-28
+version: 1.1
+date: 2026-12-14
 repo: https://github.com/OpenSourceSDRLab/TinyB210
 ---
 
@@ -14,7 +14,7 @@ repo: https://github.com/OpenSourceSDRLab/TinyB210
 
 | Product | Document | Version | Date |
 |---|---|---|---|
-| TinyB210 | OSSDRLAB-TinyB210-QSG | 1.0 | 2026-11-28 |
+| TinyB210 | OSSDRLAB-TinyB210-QSG | 1.1 | 2026-12-14 |
 <!-- /ossl:header -->
 
 ## 1. Overview
@@ -27,7 +27,7 @@ The OpenSourceSDRLab Tiny B210 is a compact USRP B210-compatible software-define
 |---|---|
 | TinyB210 board | |
 | USB 3.0 Type-C cable | use a high-speed cable in a USB 3.0 port; otherwise the board may run in USB 2.0 mode with a much lower data rate |
-| Linux PC | with UHD and GNU Radio (the flow graphs were made with GNU Radio 3.9.8) |
+| Linux PC | with UHD and GNU Radio (our tests used UHD 4.3.0 and GNU Radio 3.9.8) |
 | Flow graphs | `examples/gnuradio/` in this repository |
 | RF cables and test equipment | spectrum analyser for the transmit tests, signal generator for the receive and reference tests |
 | GPS active antenna | only for GPS synchronisation |
@@ -78,6 +78,23 @@ uhd_usrp_probe
 
 UHD identifies the board as a **B210**.
 
+**FX3 firmware.** The USB controller of the TinyB210 is a Cypress/Infineon FX3, as on the USRP B210. UHD loads the FX3 firmware `usrp_b200_fw.hex` from its images folder when the board is connected (`uhd_images_downloader` installs it). No separate TinyB210 FX3 firmware is needed.
+
+**Check the USB 3.0 connection.** `uhd_usrp_probe` and every UHD program print the bus in use:
+
+```text
+[INFO] [B200] Detected Device: B210
+[INFO] [B200] Operating over USB 3.
+```
+
+If it reports `Operating over USB 2.`, the board works but with much lower sample rates. Then:
+
+1. Use a USB 3.0 Type-C cable. Many Type-C cables, including most charging cables, carry USB 2.0 only.
+2. Connect the board directly to a USB 3.0 port of the PC (blue or marked SS), not through a hub or a front-panel port.
+3. Unplug the cable, turn the Type-C plug over and plug it in again.
+4. Check the link speed with `lsusb -t`: the board should be listed at `5000M`, not `480M`.
+5. In a virtual machine, connect the board to the guest as a USB 3 device (USB 3.0 controller in the virtual machine settings).
+
 > **FPGA image:** the TinyB210 uses an Artix-7 XC7A100T, so the `usrp_b210_fpga.bin` that Ettus Research distributes for the USRP B210 (Spartan-6) is not built for it. This repository does not include an FPGA image. If `uhd_usrp_probe` cannot start the board, contact support@opensourcesdrlab.com.
 
 On Windows, install UHD and the Ettus Research WinUSB driver (links in `NOTICE.md`). If Windows lists the board as an unknown "WestBridge" device, open Device Manager, choose **Update driver**, browse to the unpacked WinUSB driver folder and finish the installation.
@@ -124,6 +141,33 @@ A successful run reports `GPS Locked` and `SUCCESS: USRP time synchronized to GP
 1. Connect a 10 MHz signal at about **-10 dBm** from a signal generator to connector 4, and TXA to the spectrum analyser. Leave the GPS antenna disconnected.
 2. Open `TxExt_10M.grc` (its USRP Sink uses **Clock Source: External**) and click **Run**.
 3. A 2 GHz carrier appears on the analyser. When you change the generator frequency slightly, the carrier frequency moves with it, which shows that the board follows the external reference.
+
+In your own programs, select the reference with the UHD clock source: `external` for connector 4, `gpsdo` for the GPS receiver, `internal` for the on-board oscillator (for example `--ref external` in the UHD example programs, **Clock Source** in GNU Radio).
+
+### 7.3 PPS input
+
+The PPS input (connector 5) sets the UHD time of the board on a pulse-per-second edge.
+
+1. Connect the PPS signal (one pulse per second, for example from a GPS receiver or a timing distributor) to connector 5.
+2. Select the external time source: **Time Source: External** in the GNU Radio USRP blocks, or `set_time_source("external")` in the UHD API.
+3. Check that pulses arrive with the UHD example program `test_pps_input`:
+
+```bash
+./test_pps_input --source external
+```
+
+With the GPS receiver locked, select **O/B GPSDO** (`gpsdo`) as time source instead; `sync_to_gps` (section 7.1) sets the board time from GPS.
+
+### 7.4 Synchronising several boards
+
+To run several TinyB210 boards (or other USRP devices) with a common frequency and time base:
+
+1. Feed the same 10 MHz reference to connector 4 and the same PPS signal to connector 5 of every board, with equal cable lengths. Leave the GPS antennas disconnected, because GPS has priority over the external reference.
+2. Set the clock source and the time source of every board to `external`.
+3. Set the time of all boards on the same PPS edge: in the UHD API call `set_time_unknown_pps(uhd::time_spec_t(0.0))`, in GNU Radio choose **Sync: Unknown PPS** in the USRP blocks.
+4. Use timed commands (a common start time) to start streaming on all boards at the same moment.
+
+Boards that each lock to GPS (section 7.1) are also synchronised to each other in frequency and time, without cables between them.
 
 ## 8. Expansion I/O (J11)
 
