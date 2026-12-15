@@ -13,6 +13,32 @@ Board drawings, GNU Radio test flow graphs and a Quick Start Guide for the **Ope
   <img src="images/TinyB210-heatsink.jpg" alt="TinyB210 with heat sink" width="45%">
 </p>
 
+## What is in this repository, and what is not (yet)
+
+Many users ask for the same files. Here is the current state:
+
+**Available here**
+
+| You need | Where |
+|---|---|
+| User manual: connectors, LEDs, installation, transmit and receive tests | [Quick Start Guide](docs/Quick-Start-Guide.md) ([PDF](docs/Quick-Start-Guide.pdf)) |
+| USB 3.0 setup and what to do when the board runs at USB 2.0 | Quick Start Guide, section 4 |
+| Synchronisation: GPS (GPSDO), external 10 MHz reference, PPS input, several boards | Quick Start Guide, section 7 |
+| Board drawing with dimensions and mounting holes | [`hardware/TinyB210_Board-Drawing.pdf`](hardware/TinyB210_Board-Drawing.pdf), DXF files in [`hardware/dxf/`](hardware/dxf) |
+| GNU Radio test flow graphs | [`examples/gnuradio/`](examples/gnuradio) |
+| FX3 USB firmware (`usrp_b200_fw.hex`) | Not a TinyB210 file: the board uses the standard FX3 firmware that comes with UHD (installed by `uhd_images_downloader`, loaded automatically when the board is connected) |
+| Recommended UHD version | Our tests used **UHD 4.3.0** with GNU Radio 3.9.8. Use UHD 4.3 or later. |
+
+**Not yet published**
+
+| Item | Notes |
+|---|---|
+| **FPGA image** (`usrp_b210_fpga.bin` for the XC7A100T) | The TinyB210 has an Artix-7 FPGA. The `usrp_b210_fpga.bin` that UHD downloads is built for the Spartan-6 FPGA of the Ettus Research USRP B210 and does **not** work on this board. Until the TinyB210 image is published here, email **support@opensourcesdrlab.com** with your order number and UHD version. |
+| FPGA / Vivado source project | Will be published together with the FPGA image. |
+| Schematic | Not available yet; the board drawing above shows the outline, connectors and mounting holes. |
+
+There is no GitHub Release yet. It will be created when the FPGA image is added; watch this repository to get notified.
+
 ## Product link
 
 <https://opensourcesdrlab.com/products/opensourcesdrlab-tiny-b210-70mhz-6ghz-software-defined-radio-development-board-sdr-support-for-linux-system>
@@ -36,8 +62,6 @@ Board drawings, GNU Radio test flow graphs and a Quick Start Guide for the **Ope
 
 The full steps are in the **[Quick Start Guide](docs/Quick-Start-Guide.md)** ([PDF](docs/Quick-Start-Guide.pdf)).
 
-> **FPGA image:** the TinyB210 uses an Artix-7 FPGA, so the FPGA image that Ettus Research ships for the USRP B210 (Spartan-6) is not built for it. The matching image is still to be added (see [Firmware, FPGA and software status](#firmware-fpga-and-software-status)).
-
 ## Repository layout
 
 | Path | Contents |
@@ -47,17 +71,6 @@ The full steps are in the **[Quick Start Guide](docs/Quick-Start-Guide.md)** ([P
 | `examples/gnuradio/` | GNU Radio 3.9 flow graphs: two-channel transmit, two-channel receive, transmit with external 10 MHz reference |
 | `docs/` | Quick Start Guide (Markdown and PDF) |
 | `images/` | Product photos |
-
-## Firmware, FPGA and software status
-
-| Item | Status |
-|---|---|
-| FPGA image (`usrp_b210_fpga.bin` for the XC7A100T) | **Not yet published.** The image that `uhd_images_downloader` installs is built for the Spartan-6 of the Ettus Research USRP B210 and does not fit this board. Contact support@opensourcesdrlab.com. |
-| FPGA / Vivado source project | **Not yet published**; it will be added together with the FPGA image. |
-| FX3 USB firmware (`usrp_b200_fw.hex`) | The board uses the FX3 firmware that comes with UHD; there is no separate TinyB210 FX3 file. UHD loads it from its images folder when the board is connected. |
-| UHD version | Our tests used **UHD 4.3.0** (built from source) with GNU Radio 3.9.8. Use UHD 4.3 or later; check newer versions with `uhd_usrp_probe`. |
-| Schematic | **Not yet published.** `hardware/` has the board drawing with dimensions (PDF and DXF). |
-| User manual, USB 3.0 and synchronisation | [Quick Start Guide](docs/Quick-Start-Guide.md): sections 4 (install and USB 3.0 check) and 7 (GPS, 10 MHz reference, PPS and multi-board synchronisation). |
 
 ## Licence
 
